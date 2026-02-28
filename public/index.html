@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kadokun Cloud</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            /* Background image diatur di sini */
+            background-image: url('https://files.catbox.moe/ulep3l.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        /* Overlay gelap agar teks lebih mudah dibaca */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: -1;
+        }
+
+        .app-container {
+            background: rgba(20, 20, 25, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 20px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header-title {
+            flex: 1;
+        }
+
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+
+        .header-title p {
+            font-size: 12px;
+            color: #b3b3b3;
+        }
+
+        /* Upload Area */
+        .upload-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.02);
+            position: relative;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #4da6ff;
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            fill: #4da6ff;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 16px;
+            color: #e0e0e0;
+            margin-bottom: 5px;
+        }
+
+        .upload-subtext {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* File List */
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Custom Scrollbar */
+        .file-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .file-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .file-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .file-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .file-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: #fff;
+        }
+
+        .file-details {
+            flex: 1;
+            min-width: 0;
+            z-index: 1;
+        }
+
+        .file-name {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .file-meta {
+            font-size: 11px;
+            color: #aaa;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar-bg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            width: 100%;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: #4da6ff;
+            width: 0%;
+            transition: width 0.2s ease;
+        }
+
+        .status-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            z-index: 1;
+        }
+
+        .status-icon.success svg {
+            fill: #4caf50;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 25px 20px;
+                border-radius: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <div class="header">
+            <img src="https://files.catbox.moe/gn9n6t.jpg" alt="Kadokun Logo" class="logo">
+            <div class="header-title">
+                <h1>Kadokun Cloud</h1>
+                <p>Simpan memori dan data berharga Anda di sini.</p>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <!-- Menerima semua jenis file dengan accept="*/*" -->
+        <div class="upload-zone" id="uploadZone">
+            <input type="file" class="file-input" id="fileInput" multiple accept="*/*">
+            <svg class="upload-icon" viewBox="0 0 24 24">
+                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.36 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"></path>
+            </svg>
+            <div class="upload-text">Tarik & Lepas file di sini</div>
+            <div class="upload-subtext">Atau klik untuk menelusuri file (Gambar, Video, Dokumen, dll)</div>
+        </div>
+
+        <!-- File List Section -->
+        <div class="file-list" id="fileList">
+            <!-- File items akan ditambahkan di sini melalui JavaScript -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        © Kadokun Company. All right reversed.
+    </footer>
+
+    <script>
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+
+        // Event Listeners untuk Drag & Drop
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        });
+
+        // Event Listener untuk klik Browse
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+            // Reset input agar bisa upload file yang sama lagi jika diperlukan
+            this.value = ''; 
+        });
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                uploadFile(file);
+            });
+        }
+
+        // Format ukuran file agar enak dibaca (KB, MB, GB)
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        // Dapatkan icon SVG berdasarkan tipe file (MIME type)
+        function getFileIcon(type) {
+            if (type.startsWith('image/')) {
+                return '<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>'; // Image icon
+            } else if (type.startsWith('video/')) {
+                return '<svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>'; // Video icon
+            } else if (type.startsWith('audio/')) {
+                return '<svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>'; // Audio Icon
+            } else {
+                return '<svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>'; // Document/File icon
+            }
+        }
+
+        // Simulasi Upload
+        function uploadFile(file) {
+            // Buat elemen UI untuk file
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            
+            const fileIcon = getFileIcon(file.type);
+            const fileSizeStr = formatBytes(file.size);
+
+            fileItem.innerHTML = `
+                <div class="file-icon">
+                    ${fileIcon}
+                </div>
+                <div class="file-details">
+                    <div class="file-name" title="${file.name}">${file.name}</div>
+                    <div class="file-meta">
+                        <span>${fileSizeStr}</span>
+                        <span class="upload-percentage">0%</span>
+                    </div>
+                </div>
+                <div class="status-icon">
+                    <!-- Loading Spinner (dihapus saat selesai) -->
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill"></div>
+                </div>
+            `;
+
+            // Masukkan ke bagian atas list
+            fileList.insertBefore(fileItem, fileList.firstChild);
+
+            // Elemen yang akan diupdate
+            const progressBar = fileItem.querySelector('.progress-bar-fill');
+            const percentageText = fileItem.querySelector('.upload-percentage');
+            const statusIcon = fileItem.querySelector('.status-icon');
+
+            // Simulasi progress upload
+            let progress = 0;
+            const uploadSpeed = Math.random() * 5 + 2; // Kecepatan random
+
+            const interval = setInterval(() => {
+                progress += uploadSpeed;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    // Upload Selesai
+                    setTimeout(() => {
+                        percentageText.innerText = 'Selesai';
+                        percentageText.style.color = '#4caf50';
+                        statusIcon.classList.add('success');
+                        statusIcon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+                        progressBar.style.background = '#4caf50';
+                    }, 200);
+                }
+                
+                progressBar.style.width = progress + '%';
+                if(progress < 100) {
+                    percentageText.innerText = Math.floor(progress) + '%';
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
+
+
